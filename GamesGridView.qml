@@ -448,7 +448,7 @@ FocusScope {
                         }
 
                         Text {
-                            text: "Searching..."
+                            text: root.uiText("searching")
                             color: textColor
                             font.family: condensedFontFamily
                             font.pixelSize: vpx(24)
@@ -500,7 +500,7 @@ FocusScope {
                         }
 
                         Text {
-                            text: "No games found"
+                            text: root.uiText("noGames")
                             color: textColor
                             font.family: condensedFontFamily
                             font.pixelSize: vpx(24)
@@ -534,7 +534,7 @@ FocusScope {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: "Clear Search (ESC)"
+                                text: root.uiText("clearSearch")
                                 color: secondaryTextColor
                                 font.family: fontFamily
                                 font.pixelSize: vpx(14)
@@ -634,7 +634,7 @@ FocusScope {
                             Text {
                                 id: gameTitle
                                 width: parent.width
-                                text: modelData.title ? Utils.cleanGameTitle(modelData.title) : "Select a game"
+                                text: modelData.title ? Utils.cleanGameTitle(modelData.title) : root.uiText("selectGame")
                                 color: isCurrent ? "#ffffff" : textColor
                                 font.family: fontFamily
                                 font.pixelSize: {

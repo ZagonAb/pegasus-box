@@ -267,7 +267,7 @@ Item {
                     }
 
                     Text {
-                        text: isPlaying ? "Now Playing" : "Paused"
+                        text: isPlaying ? root.uiText("nowPlaying") : root.uiText("paused")
                         color: root.secondaryTextColor
                         font.family: root.fontFamily
                         font.pixelSize: vpx(10)
@@ -568,7 +568,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: "Music Playlist (" + musicTracks.length + ")"
+                    text: root.uiText("musicPlaylist") + " (" + musicTracks.length + ")"
                     color: root.accentColor
                     font.family: root.condensedFontFamily
                     font.pixelSize: vpx(16)

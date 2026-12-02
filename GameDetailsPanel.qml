@@ -209,7 +209,7 @@ Item {
 
     Text {
         id: panelTitle
-        text: isExpanded ? "DETAILS (EXPANDED)" : "DETAILS"
+        text: isExpanded ? root.uiText("detailsExpanded") : root.uiText("details")
         color: accentColor
         font.family: condensedFontFamily
         font.pixelSize: vpx(24)
@@ -354,7 +354,7 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "NO IMAGE"
+                            text: root.uiText("noImage")
                             color: secondaryTextColor
                             font.family: condensedFontFamily
                             font.pixelSize: vpx(18)
@@ -388,7 +388,7 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "NO VIDEO"
+                            text: root.uiText("noVideo")
                             color: secondaryTextColor
                             font.family: condensedFontFamily
                             font.pixelSize: vpx(18)
@@ -869,7 +869,7 @@ Item {
                         left: parent.left
                         right: parent.right
                     }
-                    text: "MEDIA (" + mediaPreview.availableMedia.length + ")"
+                    text: root.uiText("media") + " (" + mediaPreview.availableMedia.length + ")"
                     color: accentColor
                     font.family: condensedFontFamily
                     font.pixelSize: vpx(14)
@@ -1047,7 +1047,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: displayGame ? Utils.cleanGameTitle(displayGame.title) : "Select a game"
+                text: displayGame ? Utils.cleanGameTitle(displayGame.title) : root.uiText("selectGame")
                 color: textColor
                 font.family: fontFamily
                 font.pixelSize: vpx(22)
@@ -1059,7 +1059,7 @@ Item {
                 id: filterIndicator
                 width: parent.width
                 text: sharedGamesFilter && sharedGamesFilter.currentFilter !== "All Games" ?
-                "Filter: " + sharedGamesFilter.currentFilter : ""
+                root.uiText("filter") + root.uiText(({ "Favorites": "favorites", "Last Played": "lastPlayed", "Top Rating": "topRating", "Year": "year" })[sharedGamesFilter.currentFilter] || sharedGamesFilter.currentFilter) : ""
                 color: accentColor
                 font.family: condensedFontFamily
                 font.pixelSize: vpx(14)
@@ -1073,7 +1073,7 @@ Item {
                 visible: displayGame
 
                 Text {
-                    text: "BASIC INFO"
+                    text: root.uiText("basicInfo")
                     color: accentColor
                     font.family: condensedFontFamily
                     font.pixelSize: vpx(16)
@@ -1094,10 +1094,10 @@ Item {
 
                         onLoaded: {
                             item.iconSource = "assets/images/icons/year.svg"
-                            item.label = "YEAR"
+                            item.label = Qt.binding(function() { return root.uiText("year").toUpperCase() })
                             item.value = Qt.binding(function() {
                                 return displayGame && displayGame.releaseYear > 0 ?
-                                displayGame.releaseYear.toString() : "Unknown"
+                                displayGame.releaseYear.toString() : root.uiText("unknown")
                             })
                         }
                     }
@@ -1109,10 +1109,10 @@ Item {
 
                         onLoaded: {
                             item.iconSource = "assets/images/icons/genre.svg"
-                            item.label = "GENRE"
+                            item.label = Qt.binding(function() { return root.uiText("genre").toUpperCase() })
                             item.value = Qt.binding(function() {
                                 return displayGame && displayGame.genre ?
-                                Utils.getFirstGenre(displayGame) : "Unknown"
+                                Utils.getFirstGenre(displayGame) : root.uiText("unknown")
                             })
                         }
                     }
@@ -1127,10 +1127,10 @@ Item {
 
                     onLoaded: {
                         item.iconSource = "assets/images/icons/developer.svg"
-                        item.label = "DEVELOPER"
+                        item.label = Qt.binding(function() { return root.uiText("developer").toUpperCase() })
                         item.value = Qt.binding(function() {
                             return displayGame && displayGame.developer ?
-                            displayGame.developer : "Unknown"
+                            displayGame.developer : root.uiText("unknown")
                         })
                     }
                 }
@@ -1144,10 +1144,10 @@ Item {
 
                     onLoaded: {
                         item.iconSource = "assets/images/icons/publisher.svg"
-                        item.label = "PUBLISHER"
+                        item.label = Qt.binding(function() { return root.uiText("publisher").toUpperCase() })
                         item.value = Qt.binding(function() {
                             return displayGame && displayGame.publisher ?
-                            displayGame.publisher : "Unknown"
+                            displayGame.publisher : root.uiText("unknown")
                         })
                     }
                 }
@@ -1165,7 +1165,7 @@ Item {
 
                         onLoaded: {
                             item.iconSource = "assets/images/icons/players.svg"
-                            item.label = "PLAYERS"
+                            item.label = Qt.binding(function() { return root.uiText("players").toUpperCase() })
                             item.value = Qt.binding(function() {
                                 return displayGame ? displayGame.players + "P" : "1P"
                             })
@@ -1179,7 +1179,7 @@ Item {
 
                         onLoaded: {
                             item.iconSource = "assets/images/icons/rating.svg"
-                            item.label = "RATING"
+                            item.label = Qt.binding(function() { return root.uiText("rating").toUpperCase() })
                             item.value = Qt.binding(function() {
                                 return displayGame ? Math.round(displayGame.rating * 100) + "%" : "0%"
                             })
@@ -1194,7 +1194,7 @@ Item {
                 visible: displayGame && displayGame.description
 
                 Text {
-                    text: "DESCRIPTION"
+                    text: root.uiText("description")
                     color: accentColor
                     font.family: condensedFontFamily
                     font.pixelSize: vpx(16)
@@ -1241,7 +1241,7 @@ Item {
                 visible: displayGame && (displayGame.playCount > 0 || displayGame.playTime > 0)
 
                 Text {
-                    text: "STATISTICS"
+                    text: root.uiText("statistics")
                     color: accentColor
                     font.family: condensedFontFamily
                     font.pixelSize: vpx(16)
@@ -1329,7 +1329,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "LAUNCH GAME"
+                    text: root.uiText("launchGame")
                     color: "#ffffff"
                     font.family: condensedFontFamily
                     font.pixelSize: vpx(18)

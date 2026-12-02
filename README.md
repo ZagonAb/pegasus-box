@@ -14,6 +14,19 @@
 ![screen](https://github.com/ZagonAb/pegasus-box/blob/2499f52614e1dacf8bf574c923d77deab7c6b1d6/.meta/screenshots/screen0.png)
 ![screen](https://github.com/ZagonAb/pegasus-box/blob/2499f52614e1dacf8bf574c923d77deab7c6b1d6/.meta/screenshots/screen1.png)
 
+## Optional multilingual interface (proposed contribution)
+
+This theme can now be used in **English, Spanish, Portuguese, French, German, and Italian** through a compact language selector. The selected language is saved across sessions. The interface localization covers navigation, game details, notifications, and filters; game descriptions remain controlled by external metadata.
+
+- **Human-tested languages:** English, Spanish and Portuguese.
+- **AI-assisted drafts awaiting human review:** French, German and Italian.
+- Missing translations fall back to English.
+
+Translation contributions and review instructions are in [docs/TRANSLATING.md](docs/TRANSLATING.md).
+
+**Original theme author and design:** Gonzalo Abbate (ZagonAb).  
+**Multilingual implementation and maintenance contribution:** Sergio Silvestri (neocronos666) — [community fork](https://github.com/neocronos666/pegasus-box).
+
 # Music Player - How to Add New Songs
 
 ## Step-by-Step Guide
