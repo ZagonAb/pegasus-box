@@ -29,12 +29,12 @@ Item {
     ]
 
     property var searchFieldOptions: [
-        {name: "Title", value: "title", icon: "assets/images/icons/allgames.svg"},
-        {name: "Developer", value: "developer", icon: "assets/images/icons/developer.svg"},
-        {name: "Genre", value: "genre", icon: "assets/images/icons/genre.svg"},
-        {name: "Publisher", value: "publisher", icon: "assets/images/icons/publisher.svg"},
-        {name: "Tags", value: "tags", icon: "assets/images/icons/tag.svg"},
-        {name: "Sort Name", value: "sortBy", icon: "assets/images/icons/sortby.svg"}
+        {name: root.uiText("title"), value: "title", icon: "assets/images/icons/allgames.svg"},
+        {name: root.uiText("developer"), value: "developer", icon: "assets/images/icons/developer.svg"},
+        {name: root.uiText("genre"), value: "genre", icon: "assets/images/icons/genre.svg"},
+        {name: root.uiText("publisher"), value: "publisher", icon: "assets/images/icons/publisher.svg"},
+        {name: root.uiText("tags"), value: "tags", icon: "assets/images/icons/tag.svg"},
+        {name: root.uiText("sortName"), value: "sortBy", icon: "assets/images/icons/sortby.svg"}
     ]
 
     property bool dropdownVisible: false
@@ -376,7 +376,7 @@ Item {
                             anchors.fill: parent
                             anchors.topMargin: vpx(2)
                             anchors.rightMargin: clearButton.visible ? clearButton.width + vpx(5) : 0
-                            text: "Search by " + getCurrentSearchFieldName().toLowerCase()
+                            text: root.uiText("searchBy") + getCurrentSearchFieldName().toLowerCase()
                             color: secondaryTextColor
                             font.family: fontFamily
                             font.pixelSize: vpx(12)
@@ -533,7 +533,7 @@ Item {
                 Text {
                     id: selectedFilterText
                     width: parent.width - vpx(80)
-                    text: isGlobalSearch ? "Global Search Active" : currentFilter
+                    text: isGlobalSearch ? root.uiText("globalSearch") : root.uiText(({ "All Games": "allGames", "Favorites": "favorites", "Last Played": "lastPlayed", "Top Rating": "topRating", "Year": "year" })[currentFilter] || currentFilter)
                     color: isGlobalSearch ? "#666" : textColor
                     font.family: condensedFontFamily
                     font.pixelSize: vpx(16)
@@ -818,7 +818,7 @@ Item {
                             }
 
                             Text {
-                                text: modelData
+                                text: root.uiText(({ "All Games": "allGames", "Favorites": "favorites", "Last Played": "lastPlayed", "Top Rating": "topRating", "Year": "year" })[modelData] || modelData)
                                 color: {
                                     if (isDisabled) return "#666"
                                         if (currentFilter === modelData) return accentColor
@@ -957,7 +957,7 @@ Item {
                 return searchFieldOptions[i].name
             }
         }
-        return "Title"
+        return root.uiText("title")
     }
 
     function getCurrentSearchFieldIcon() {

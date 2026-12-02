@@ -137,8 +137,11 @@ Rectangle {
                     if (tempPanel.allCollectionProgress.length > 0) {
                         var newProgress = tempPanel.allCollectionProgress[currentCollectionProgressIndex % tempPanel.allCollectionProgress.length]
 
-                        notificationListModel.setProperty(collectionIndex, "title", newProgress.name + " Progress")
-                        notificationListModel.setProperty(collectionIndex, "message", "Played " + newProgress.played + " of " + newProgress.total + " games (" + newProgress.percent + "%)")
+                        notificationListModel.setProperty(collectionIndex, "title", root.uiText("notifProgress").replace("{0}", newProgress.name))
+                        notificationListModel.setProperty(collectionIndex, "message", root.uiText("notifProgressMsg")
+                            .replace("{0}", String(newProgress.played))
+                            .replace("{1}", String(newProgress.total))
+                            .replace("{2}", String(newProgress.percent)))
                         notificationListModel.setProperty(collectionIndex, "collectionShortName", newProgress.shortName)
 
                         var notifItem = notificationListView.itemAtIndex(collectionIndex)
@@ -184,7 +187,7 @@ Rectangle {
 
             Text {
                 Layout.fillWidth: true
-                text: "All Notifications"
+                text: root.uiText("allNotifications")
                 font.family: condensedFontFamily
                 font.pixelSize: vpx(22)
                 font.bold: true
@@ -472,7 +475,7 @@ Rectangle {
         Text {
             visible: notificationListModel.count === 0
             anchors.centerIn: parent
-            text: "No notifications available"
+            text: root.uiText("noNotifications")
             font.family: notificationDropdown.fontFamily
             font.pixelSize: vpx(16)
             color: notificationDropdown.secondaryTextColor
