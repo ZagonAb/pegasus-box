@@ -83,6 +83,15 @@ Item {
         return shortName.substring(0, 2).toUpperCase();
     }
 
+    // Localized templates: {0}, {1}, etc. Keep game titles unchanged.
+    function msg(key, values) {
+        var result = root.uiText(key)
+        var args = values || []
+        for (var i = 0; i < args.length; i++)
+            result = result.split("{" + i + "}").join(String(args[i]))
+        return result
+    }
+
     function updateNotifications() {
 
         if (!notifications || notifications.length === 0) {
@@ -99,7 +108,7 @@ Item {
             newNotifications.push({
                 type: "last_played",
                 game: lastPlayedGame,
-                title: "Continue Playing",
+                title: msg("notifContinue"),
                 message: formatLastPlayedMessage(lastPlayedGame, hoursAgo, daysAgo),
                                   color: highlightColor,
                                   icon: "assets/images/icons/history.svg"
@@ -108,7 +117,7 @@ Item {
             newNotifications.push({
                 type: "stats",
                 game: lastPlayedGame,
-                title: "Your Stats",
+                title: msg("notifStats"),
                 message: formatStatsMessage(lastPlayedGame),
                                   color: infoColor,
                                   icon: "assets/images/icons/stats.svg"
@@ -120,8 +129,8 @@ Item {
             newNotifications.push({
                 type: "streak",
                 game: null,
-                title: "🔥 Gaming Streak",
-                message: streak + " days in a row! Keep the momentum going!",
+                title: msg("notifStreak"),
+                message: msg("notifStreakMsg", [streak]),
                 color: streakColor,
                 icon: "assets/images/icons/Streak.svg"
             })
@@ -133,9 +142,9 @@ Item {
             newNotifications.push({
                 type: "unplayed",
                 game: unplayedGem,
-                title: "Hidden Gem",
-                message: "You haven't tried " + Utils.cleanGameTitle(unplayedGem.title) +
-                (ratingPercent > 0 ? " yet • Rating: " + ratingPercent + "%" : " yet"),
+                title: msg("notifGem"),
+                message: msg("notifGemMsg", [Utils.cleanGameTitle(unplayedGem.title)]) +
+                (ratingPercent > 0 ? msg("notifGemRating", [ratingPercent]) : ""),
                                   color: multiplayerColor,
                                   icon: "assets/images/icons/star.svg"
             })
@@ -148,20 +157,18 @@ Item {
             var icon = "assets/images/icons/cake.svg"
 
             if (anniversaryGame.type === "today") {
-                message = Utils.cleanGameTitle(anniversaryGame.game.title) + " was released " + yearText + " ago today! 🎂"
+                message = msg("notifAnnivToday", [Utils.cleanGameTitle(anniversaryGame.game.title), anniversaryGame.years])
             } else if (anniversaryGame.type === "upcoming") {
-                message = Utils.cleanGameTitle(anniversaryGame.game.title) + " turns " + anniversaryGame.years +
-                " in " + anniversaryGame.days + " day" + (anniversaryGame.days > 1 ? "s" : "") + "!"
+                message = msg("notifAnnivSoon", [Utils.cleanGameTitle(anniversaryGame.game.title), anniversaryGame.years, anniversaryGame.days])
                 icon = "assets/images/icons/calendar.svg"
             } else if (anniversaryGame.type === "recent") {
-                message = Utils.cleanGameTitle(anniversaryGame.game.title) + " turned " + anniversaryGame.years +
-                " " + anniversaryGame.days + " day" + (anniversaryGame.days > 1 ? "s" : "") + " ago!"
+                message = msg("notifAnnivPast", [Utils.cleanGameTitle(anniversaryGame.game.title), anniversaryGame.years, anniversaryGame.days])
             }
 
             newNotifications.push({
                 type: "anniversary",
                 game: anniversaryGame.game,
-                title: "🎂 Anniversary",
+                title: msg("notifAnniversary"),
                 message: message,
                 color: highlightColor,
                 icon: "assets/images/icons/cake.svg"
@@ -175,9 +182,8 @@ Item {
             newNotifications.push({
                 type: "collection_progress",
                 game: null,
-                title: collectionProgress.name + " Progress",
-                message: "Played " + collectionProgress.played + " of " +
-                collectionProgress.total + " games (" + collectionProgress.percent + "%)",
+                title: msg("notifProgress", [collectionProgress.name]),
+                message: msg("notifProgressMsg", [collectionProgress.played, collectionProgress.total, collectionProgress.percent]),
                                   color: achievementColor,
                                   icon: "assets/images/icons/collection.svg",
                                   collectionShortName: collectionProgress.shortName
@@ -189,9 +195,8 @@ Item {
             newNotifications.push({
                 type: "random_suggestion",
                 game: randomSuggestion.game,
-                title: "🎲 Feeling Lucky?",
-                message: "Try " + Utils.cleanGameTitle(randomSuggestion.game.title) +
-                " from your " + randomSuggestion.collection,
+                title: msg("notifLucky"),
+                message: msg("notifLuckyMsg", [Utils.cleanGameTitle(randomSuggestion.game.title), randomSuggestion.collection]),
                 color: warningColor,
                 icon: "assets/images/icons/dice.svg"
             })
@@ -199,16 +204,16 @@ Item {
 
         var milestone = checkTimeMilestone()
         if (milestone) {
-            var title = "🏆 Milestone"
+            var title = msg("notifMilestone")
             var icon = "assets/images/icons/milestone.svg"
 
             if (milestone.type === "achieved") {
-                title = "🏆 Milestone Unlocked"
+                title = msg("notifUnlocked")
             } else if (milestone.type === "progress") {
-                title = "🎯 Almost There"
+                title = msg("notifAlmost")
                 icon = "assets/images/icons/playtime.svg"
             } else if (milestone.type === "total") {
-                title = "⏱️ Playtime Stats"
+                title = msg("notifPlayStats")
                 icon = "assets/images/icons/stats.svg"
             }
 
@@ -227,8 +232,8 @@ Item {
             newNotifications.push({
                 type: "genre_stats",
                 game: null,
-                title: "Genre Master",
-                message: "You love " + genreStats.genre + "! " + genreStats.percent + "% of your playtime",
+                title: msg("notifGenre"),
+                message: msg("notifGenreMsg", [genreStats.genre, genreStats.percent]),
                 color: achievementColor,
                 icon: "assets/images/icons/genre.svg"
             })
@@ -239,9 +244,8 @@ Item {
             newNotifications.push({
                 type: "multiplayer",
                 game: multiplayerGame,
-                title: "👥 Multiplayer Fun",
-                message: Utils.cleanGameTitle(multiplayerGame.title) + " supports up to " +
-                multiplayerGame.players + " players!",
+                title: msg("notifMulti"),
+                message: msg("notifMultiMsg", [Utils.cleanGameTitle(multiplayerGame.title), multiplayerGame.players]),
                 color: multiplayerColor,
                 icon: "assets/images/icons/multiplayer.svg"
             })
@@ -253,9 +257,8 @@ Item {
             newNotifications.push({
                 type: "revisit",
                 game: oldFavorite,
-                title: "Remember This?",
-                message: "It's been " + monthsAgo + " month" + (monthsAgo > 1 ? "s" : "") +
-                " since you played " + Utils.cleanGameTitle(oldFavorite.title),
+                title: msg("notifRemember"),
+                message: msg("notifRememberMsg", [monthsAgo, Utils.cleanGameTitle(oldFavorite.title)]),
                                   color: streakColor,
                                   icon: "assets/images/icons/history.svg"
             })
@@ -275,19 +278,17 @@ Item {
                     if (minutes > 0 && minutes < 60) {
                         timeText += " " + minutes + "m"
                     }
-                    timeText += " played"
+                    timeText += ""
                 } else if (minutes > 0) {
-                    timeText = " • " + minutes + "m played"
+                    timeText = " • " + minutes + "m"
                 }
             }
 
             newNotifications.push({
                 type: "developer",
                 game: null,
-                title: "Developer Fan",
-                message: devStats.uniqueGames + " " + devStats.developer +
-                " game" + (devStats.uniqueGames > 1 ? "s" : "") +
-                " in the last 2 weeks" + timeText,
+                title: msg("notifDev"),
+                message: msg("notifDevMsg", [devStats.uniqueGames, devStats.developer, timeText ? msg("notifDevTime", [timeText.replace(" • ", "")]) : ""]),
                 color: highlightColor,
                 icon: "assets/images/icons/developer.svg",
                 developerIndex: currentDeveloperIndex
@@ -301,9 +302,8 @@ Item {
             newNotifications.push({
                 type: "marathon",
                 game: marathonGame.game,
-                title: "Marathon Gamer!",
-                message: formatPlayTime(marathonGame.duration) + " session on " +
-                Utils.cleanGameTitle(marathonGame.game.title) + "!",
+                title: msg("notifMarathon"),
+                message: msg("notifMarathonMsg", [formatPlayTime(marathonGame.duration), Utils.cleanGameTitle(marathonGame.game.title)]),
                                   color: achievementColor,
                                   icon: "assets/images/icons/playtime.svg"
             })
@@ -314,8 +314,8 @@ Item {
             newNotifications.push({
                 type: "favorites",
                 game: null,
-                title: "Favorites",
-                message: favoriteCount + " game" + (favoriteCount > 1 ? "s" : "") + " marked as favorite",
+                title: msg("notifFavorites"),
+                message: msg("notifFavoritesMsg", [favoriteCount]),
                                   color: warningColor,
                                   icon: "assets/images/icons/favorite-yes.svg"
             })
@@ -326,9 +326,8 @@ Item {
             newNotifications.push({
                 type: "most_played",
                 game: mostPlayedGame,
-                title: "Most Played",
-                message: "You've spent " + formatPlayTime(mostPlayedGame.playTime) + " playing " +
-                Utils.cleanGameTitle(mostPlayedGame.title),
+                title: msg("notifMost"),
+                message: msg("notifMostMsg", [formatPlayTime(mostPlayedGame.playTime), Utils.cleanGameTitle(mostPlayedGame.title)]),
                                   color: successColor,
                                   icon: "assets/images/icons/playtime.svg"
             })
@@ -339,8 +338,8 @@ Item {
             newNotifications.push({
                 type: "total_played",
                 game: null,
-                title: "Your Collection",
-                message: "You've played " + playedGamesCount + " of " + gameModel.count + " games",
+                title: msg("notifCollection"),
+                message: msg("notifCollectionMsg", [playedGamesCount, gameModel.count]),
                 color: achievementColor,
                 icon: "assets/images/icons/collection.svg"
             })
@@ -351,8 +350,8 @@ Item {
             newNotifications.push({
                 type: "recent_games",
                 game: null,
-                title: "Recent Activity",
-                message: recentGames.length + " games played this week",
+                title: msg("notifRecent"),
+                message: msg("notifRecentMsg", [recentGames.length]),
                 color: infoColor,
                 icon: "assets/images/icons/history.svg"
             })
@@ -362,8 +361,8 @@ Item {
             newNotifications.push({
                 type: "welcome",
                 game: null,
-                title: "Welcome to Pegasus Box",
-                message: "Launch a game to start your journey!",
+                title: msg("notifWelcome"),
+                message: msg("notifWelcomeMsg"),
                 color: infoColor,
                 icon: "assets/images/icons/play.svg"
             })
@@ -626,15 +625,15 @@ Item {
                         }
 
                         var specialMessage = ""
-                        if (currentMilestone === 1) specialMessage = " - Your journey begins!"
-                            else if (currentMilestone === 100) specialMessage = " - Century club!"
-                                else if (currentMilestone === 500) specialMessage = " - Dedicated gamer!"
-                                    else if (currentMilestone === 1000) specialMessage = " - Gaming legend!"
-                                        else if (currentMilestone === 5000) specialMessage = " - Hall of fame!"
+                        if (currentMilestone === 1) specialMessage = msg("notifBegin")
+                            else if (currentMilestone === 100) specialMessage = msg("notifCentury")
+                                else if (currentMilestone === 500) specialMessage = msg("notifDedicated")
+                                    else if (currentMilestone === 1000) specialMessage = msg("notifLegend")
+                                        else if (currentMilestone === 5000) specialMessage = msg("notifFame")
 
                                             return {
                                                 type: "achieved",
-                                                message: timeText + " of total playtime reached!" + specialMessage,
+                                                message: msg("notifReached", [timeText]) + specialMessage,
                                                 hours: totalHours,
                                                 minutes: totalMinutes,
                                                 milestone: currentMilestone
@@ -658,7 +657,7 @@ Item {
 
                                             return {
                                                 type: "progress",
-                                                message: currentTimeText + " played • " + hoursToNext + "h to " + nextMilestone + "h milestone!",
+                                                message: msg("notifAlmostMsg", [currentTimeText, hoursToNext, nextMilestone]),
                                                 hours: totalHours,
                                                 minutes: totalMinutes,
                                                 nextMilestone: nextMilestone,
@@ -675,7 +674,7 @@ Item {
 
                         return {
                             type: "total",
-                            message: timeText + " of total playtime accumulated!",
+                            message: msg("notifTotal", [timeText]),
                             hours: totalHours,
                             minutes: totalMinutes
                         }
@@ -944,50 +943,30 @@ Item {
     }
 
     function formatLastPlayedMessage(game, hoursAgo, daysAgo) {
-        if (!game || !game.title) return "Continue playing"
+        if (!game || !game.title) return msg("notifContinue")
 
             var cleanTitle = Utils.cleanGameTitle(game.title)
 
             //console.log("last_played debug:", cleanTitle, "hoursAgo:", hoursAgo, "daysAgo:", daysAgo)
 
             if (daysAgo === 0) {
-                if (hoursAgo === 0) return "Just played " + cleanTitle
-                    if (hoursAgo === 1) return "Played " + cleanTitle + " 1 hour ago"
-                        return "Played " + cleanTitle + " " + hoursAgo + " hours ago"
+                if (hoursAgo === 0) return msg("notifLastJust", [cleanTitle])
+                    if (hoursAgo === 1) return msg("notifLastHour", [cleanTitle])
+                        return msg("notifLastHours", [cleanTitle, hoursAgo])
             } else if (daysAgo === 1) {
-                return "Played " + cleanTitle + " yesterday"
+                return msg("notifLastYesterday", [cleanTitle])
             } else {
-                return "Played " + cleanTitle + " " + daysAgo + " days ago"
+                return msg("notifLastDays", [cleanTitle, daysAgo])
             }
     }
 
     function formatStatsMessage(game) {
-        var messages = [
-            "Ready for another session?",
-            "Let's beat your high score!",
-            "Continue your adventure",
-            "Unfinished business awaits",
-            "Jump back into the action",
-            "Your next challenge is waiting",
-            "Time to make some progress",
-            "One more run won't hurt",
-            "Resume where you left off",
-            "New achievements await",
-            "The game isn't finished yet",
-            "Pick up the controller again",
-            "Your save file misses you",
-            "Another victory is within reach",
-            "Back to the game!",
-            "Continue the journey",
-            "The action calls you back",
-            "Level up and keep going",
-            "Your quest continues",
-            "Don't stop now"
-        ];
+        var messages = []
+        for (var i = 0; i < 20; i++) messages.push(msg("statsPhrase" + i))
+
 
         if (game.playTime && game.playTime > 0) {
-            return messages[Math.floor(Math.random() * messages.length)] +
-            " • " + formatPlayTime(game.playTime) + " total"
+            return msg("notifStatsTotal", [messages[Math.floor(Math.random() * messages.length)], formatPlayTime(game.playTime)])
         }
 
         return messages[Math.floor(Math.random() * messages.length)]

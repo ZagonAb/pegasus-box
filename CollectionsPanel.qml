@@ -3,6 +3,7 @@ import QtQml 2.15
 import SortFilterProxyModel 0.2
 import QtGraphicalEffects 1.12
 import QtQuick.Layouts 1.15
+import QtQuick.Controls 2.15
 
 FocusScope {
     id: collectionsPanel
@@ -78,17 +79,188 @@ FocusScope {
             verticalAlignment: Text.AlignVCenter
             height: implicitHeight
         }
+
+
     }
+
+    // Embedded toolbar: no QtQuick.Controls Popup/Dialog. Those could leave
+    // focus/input stuck after dismissal in Pegasus 0.15 Alpha 15.
+    Item {
+        id: languageToolbar
+        anchors.top: titleRow.bottom
+        anchors.topMargin: vpx(8)
+        anchors.left: parent.left
+        anchors.leftMargin: vpx(15)
+        anchors.right: parent.right
+        anchors.rightMargin: vpx(15)
+        height: vpx(30)
+        z: 30
+
+        property bool languagesVisible: false
+        property bool confirmExit: false
+        property var languages: [
+            {code: "en", name: "English", flag: ""},
+            {code: "es", name: "Español", flag: ""},
+            {code: "pt", name: "Português", flag: ""},
+            {code: "fr", name: "Français", flag: ""},
+            {code: "de", name: "Deutsch", flag: ""},
+            {code: "it", name: "Italiano", flag: ""}
+        ]
+        function languageSymbol(entry) {
+            // Two-letter ISO-style fallback until tested flag icons are available.
+            return entry.flag && entry.flag.length ? entry.flag : entry.code.toUpperCase()
+        }
+
+        Row {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: vpx(6)
+
+            Rectangle {
+                id: languageButton
+                width: vpx(67)
+                height: vpx(28)
+                radius: vpx(5)
+                color: languageToolbar.languagesVisible ? accentColor : "#292929"
+                border.color: accentColor
+                Text {
+                    anchors.centerIn: parent
+                    text: root.uiLanguage.toUpperCase() + " ▾"
+                    color: textColor
+                    font.family: condensedFontFamily
+                    font.pixelSize: vpx(15)
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        languageToolbar.confirmExit = false
+                        languageToolbar.languagesVisible = !languageToolbar.languagesVisible
+                    }
+                }
+            }
+
+            Rectangle {
+                id: exitButton
+                width: vpx(29)
+                height: vpx(28)
+                radius: vpx(5)
+                color: "#292929"
+                border.color: borderColor
+                Text {
+                    anchors.centerIn: parent
+                    text: "✕"
+                    color: textColor
+                    font.pixelSize: vpx(17)
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        languageToolbar.languagesVisible = false
+                        languageToolbar.confirmExit = !languageToolbar.confirmExit
+                    }
+                }
+            }
+        }
+
+        // Non-modal list: uses only regular Items/MouseAreas, so dismissing it
+        // does not grab keyboard focus away from the collection/game panels.
+        Rectangle {
+            id: languageList
+            visible: languageToolbar.languagesVisible
+            anchors.top: parent.bottom
+            anchors.topMargin: vpx(2)
+            anchors.left: parent.left
+            width: vpx(155)
+            height: vpx(6 * 31 + 8)
+            z: 50
+            color: "#222222"
+            radius: vpx(5)
+            border.color: accentColor
+            Column {
+                anchors.fill: parent
+                anchors.margins: vpx(4)
+                spacing: vpx(1)
+                Repeater {
+                    model: languageToolbar.languages
+                    delegate: Rectangle {
+                        width: languageList.width - vpx(8)
+                        height: vpx(30)
+                        color: modelData.code === root.uiLanguage ? "#355a7c" : (choiceMouse.containsMouse ? "#444444" : "transparent")
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: vpx(7)
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: languageToolbar.languageSymbol(modelData) + "   " + modelData.name
+                            color: textColor
+                            font.pixelSize: vpx(13)
+                        }
+                        MouseArea {
+                            id: choiceMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                languageToolbar.languagesVisible = false
+                                root.setUiLanguage(modelData.code)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            id: quitPanel
+            visible: languageToolbar.confirmExit
+            anchors.top: parent.bottom
+            anchors.topMargin: vpx(2)
+            anchors.left: parent.left
+            width: Math.min(vpx(220), languageToolbar.width)
+            height: vpx(81)
+            z: 50
+            color: "#222222"
+            border.color: accentColor
+            radius: vpx(5)
+            Column {
+                anchors.fill: parent
+                anchors.margins: vpx(7)
+                spacing: vpx(6)
+                Text {
+                    text: root.uiText("quitConfirm")
+                    color: textColor
+                    font.pixelSize: vpx(12)
+                }
+                Row {
+                    spacing: vpx(7)
+                    Rectangle {
+                        width: vpx(66); height: vpx(28)
+                        radius: vpx(4); color: "#444444"
+                        Text { anchors.centerIn: parent; text: root.uiText("yes"); color: textColor }
+                        MouseArea { anchors.fill: parent; onClicked: Qt.quit() }
+                    }
+                    Rectangle {
+                        width: vpx(66); height: vpx(28)
+                        radius: vpx(4); color: "#444444"
+                        Text { anchors.centerIn: parent; text: root.uiText("no"); color: textColor }
+                        MouseArea { anchors.fill: parent; onClicked: languageToolbar.confirmExit = false }
+                    }
+                }
+            }
+        }
+    }
+
+    // The native Pegasus menu is opened with Esc/Back or a swipe from the
+    // screen's right edge. The documented theme API has no open-menu method.
+    // Do not implement a substitute pop-up here that traps input focus.
 
     CollectionTopSection {
         id: topSection
         objectName: "topSection"
         anchors {
-            top: titleRow.bottom
+            top: languageToolbar.bottom
             left: parent.left
             right: parent.right
             margins: vpx(15)
-            topMargin: vpx(15)
+            topMargin: vpx(7)
         }
         height: vpx(120)
         z: 2
@@ -177,7 +349,7 @@ FocusScope {
             }
 
             Text {
-                text: "GAME LIBRARY"
+                text: root.uiText("gameLibrary")
                 color: root.currentCollectionIndex === -1 ? "#ffffff" : textColor
                 font.family: condensedFontFamily
                 font.pixelSize: vpx(18)
@@ -387,7 +559,7 @@ FocusScope {
 
                                 Text {
                                     width: parent.width
-                                    text: modelData.games.count + " games"
+                                    text: modelData.games.count + root.uiText("games")
                                     color: isCurrent ? "#939393" : secondaryTextColor
                                     font.family: condensedFontFamily
                                     font.pixelSize: vpx(12)
