@@ -3,7 +3,6 @@ import QtQml 2.15
 import SortFilterProxyModel 0.2
 import QtGraphicalEffects 1.12
 import QtQuick.Layouts 1.15
-import QtQuick.Controls 2.15
 
 FocusScope {
     id: collectionsPanel
